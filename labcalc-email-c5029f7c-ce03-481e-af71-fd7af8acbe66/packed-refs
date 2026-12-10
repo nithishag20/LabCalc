@@ -1,0 +1,6 @@
+# pack-refs with: peeled fully-peeled sorted 
+4be4fe1e32861f77bbe07e643830707ceb4b473e refs/heads/codex/labcalc-crystal-design
+ea6b0e9c1f6c1e7cb5f5beb4137b74d8056e2724 refs/heads/codex/labcalc-repository-readme
+27dbb4ea03b54650d1a4dadb050b0ddaf154e8cc refs/heads/codex/zif-8-mix
+ac0a5da1bd2bfb1a9735881288b9787927ca65e2 refs/heads/main
+1fd45b4275de5c6805b2342ae83aed07d0a75129 refs/tags/v1.0
