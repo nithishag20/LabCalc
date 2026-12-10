@@ -2,14 +2,18 @@ package com.example.labcalc
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -17,8 +21,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import java.math.BigDecimal
 import java.math.MathContext
@@ -29,6 +35,7 @@ internal fun Zif8MixScreen(modifier: Modifier = Modifier) {
     var volumeUnit by rememberSaveable { mutableStateOf(VolumeUnit.MILLILITER) }
     val zinc = rememberMixConcentrations()
     val ligand = rememberMixConcentrations()
+    var includePayload by rememberSaveable { mutableStateOf(true) }
     val payload = rememberMixConcentrations()
     var submitted by rememberSaveable { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
@@ -55,7 +62,33 @@ internal fun Zif8MixScreen(modifier: Modifier = Modifier) {
 
         MixConcentrationFields("Zinc acetate", zinc, submitted)
         MixConcentrationFields("2-Methylimidazole (Hmim)", ligand, submitted)
-        MixConcentrationFields("Payload", payload, submitted, units = ConcentrationUnit.entries)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Use payload?", style = MaterialTheme.typography.titleMedium)
+            Row(
+                modifier = Modifier.selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
+                for (option in listOf(true, false)) {
+                    Row(
+                        modifier = Modifier
+                            .selectable(
+                                selected = includePayload == option,
+                                onClick = { includePayload = option },
+                                role = Role.RadioButton
+                            )
+                            .padding(vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = includePayload == option, onClick = null)
+                        Text(if (option) "Yes" else "No")
+                    }
+                }
+            }
+            if (includePayload) {
+                MixConcentrationFields(null, payload, submitted, units = ConcentrationUnit.entries)
+            }
+        }
 
         Button(
             onClick = {
@@ -70,14 +103,15 @@ internal fun Zif8MixScreen(modifier: Modifier = Modifier) {
         val reactionVolume = finalVolumeInput.value
         val zincStock = zinc.stockBase
         val ligandStock = ligand.stockBase
-        val payloadStock = payload.stockBase
+        val payloadStock = if (includePayload) payload.stockBase else BigDecimal.ONE
         val zincTarget = zinc.targetBase
         val ligandTarget = ligand.targetBase
-        val payloadTarget = payload.targetBase
+        val payloadTarget = if (includePayload) payload.targetBase else BigDecimal.ZERO
         if (submitted && reactionVolume != null &&
             zincStock != null && ligandStock != null && payloadStock != null &&
             zincTarget != null && ligandTarget != null && payloadTarget != null &&
-            zinc.targetError == null && ligand.targetError == null && payload.targetError == null
+            zinc.targetError == null && ligand.targetError == null &&
+            (!includePayload || payload.targetError == null)
         ) {
             // Use a common denominator to check the remaining volume before rounding.
             val denominator = zincStock * ligandStock * payloadStock
@@ -106,7 +140,9 @@ internal fun Zif8MixScreen(modifier: Modifier = Modifier) {
                         Text("Volumes to add", style = MaterialTheme.typography.titleMedium)
                         Text("Zinc acetate stock: ${formatVolume(zincShare)}")
                         Text("2-Methylimidazole stock: ${formatVolume(ligandShare)}")
-                        Text("Payload stock: ${formatVolume(payloadShare)}")
+                        if (includePayload) {
+                            Text("Payload stock: ${formatVolume(payloadShare)}")
+                        }
                         Text("Buffer: ${formatVolume(bufferShare)}")
                     }
                 }
@@ -150,13 +186,15 @@ private fun rememberMixConcentrations(): MixConcentrations = MixConcentrations(
 
 @Composable
 private fun MixConcentrationFields(
-    label: String,
+    label: String?,
     concentrations: MixConcentrations,
     submitted: Boolean,
     units: List<ConcentrationUnit> = ConcentrationUnit.molarUnits
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = MaterialTheme.typography.titleMedium)
+        if (label != null) {
+            Text(label, style = MaterialTheme.typography.titleMedium)
+        }
         StockSolutionInput(
             label = "Stock concentration",
             value = concentrations.stock,
