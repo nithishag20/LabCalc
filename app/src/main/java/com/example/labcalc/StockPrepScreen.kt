@@ -32,6 +32,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import java.math.BigDecimal
 import java.math.MathContext
+import java.text.DecimalFormatSymbols
+import java.util.Locale
 
 @Composable
 internal fun StockPrepScreen(modifier: Modifier = Modifier) {
@@ -278,9 +280,19 @@ private fun formatResultAmount(amount: BigDecimal): String {
 
 internal data class PositiveDecimalInput(val value: BigDecimal? = null, val error: String? = null)
 
-internal fun parsePositiveDecimal(input: String): PositiveDecimalInput {
+private val groupedNumberPattern = Regex("""\+?[1-9][0-9]{0,2}([,.])[0-9]{3}""")
+
+internal fun parsePositiveDecimal(
+    input: String,
+    locale: Locale = Locale.getDefault(Locale.Category.FORMAT)
+): PositiveDecimalInput {
     val text = input.trim()
     if (text.isEmpty()) return PositiveDecimalInput(error = "Enter a value.")
+
+    val groupingMark = groupedNumberPattern.matchEntire(text)?.groupValues?.get(1)?.single()
+    if (groupingMark == DecimalFormatSymbols.getInstance(locale).groupingSeparator) {
+        return PositiveDecimalInput(error = "Enter a number without thousands separators.")
+    }
 
     val value = text.replace(',', '.').toBigDecimalOrNull()
         ?: return PositiveDecimalInput(error = "Enter a valid number.")
