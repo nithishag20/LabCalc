@@ -137,19 +137,12 @@ internal fun Zif8MixScreen(modifier: Modifier = Modifier) {
                         }
 
                         Text("Volumes to add", style = MaterialTheme.typography.titleMedium)
-<<<<<<< HEAD
                         CalculatorResultValue("Zinc acetate stock", formatVolume(zincShare))
                         CalculatorResultValue("2-Methylimidazole stock", formatVolume(ligandShare))
-                        CalculatorResultValue("Payload stock", formatVolume(payloadShare))
-                        CalculatorResultValue("Buffer", formatVolume(bufferShare))
-=======
-                        Text("Zinc acetate stock: ${formatVolume(zincShare)}")
-                        Text("2-Methylimidazole stock: ${formatVolume(ligandShare)}")
                         if (includePayload) {
-                            Text("Payload stock: ${formatVolume(payloadShare)}")
+                            CalculatorResultValue("Payload stock", formatVolume(payloadShare))
                         }
-                        Text("Buffer: ${formatVolume(bufferShare)}")
->>>>>>> 7d2bec02202aa6fa07f8a0be9b7fdc1a75d6d919
+                        CalculatorResultValue("Buffer", formatVolume(bufferShare))
                     }
                 }
             }
