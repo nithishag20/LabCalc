@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -124,12 +123,16 @@ internal fun DilutionScreen(modifier: Modifier = Modifier) {
             // Subtract before dividing to retain precision for a small diluent volume.
             val diluentVolume = volume.multiply(stockBase).subtract(stockVolumeNumerator)
                 .divide(stockBase, MathContext.DECIMAL128)
-            Card(modifier = Modifier.fillMaxWidth()) {
+            CalculatorResultCard {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text("Stock volume: ${formatDilutionVolume(stockVolume, volumeUnit)}")
+                    Text("Stock volume", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        formatDilutionVolume(stockVolume, volumeUnit),
+                        style = MaterialTheme.typography.headlineSmall
+                    )
                     Text("Diluent volume: ${formatDilutionVolume(diluentVolume, volumeUnit)}")
                 }
             }

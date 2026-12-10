@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,7 +40,7 @@ internal fun Zif8MixScreen(modifier: Modifier = Modifier) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("ZIF-8 Mix", style = MaterialTheme.typography.headlineMedium)
+        Text("ZIF Maker", style = MaterialTheme.typography.headlineMedium)
         StockSolutionInput(
             label = "Final reaction volume",
             value = finalVolume,
@@ -93,7 +92,7 @@ internal fun Zif8MixScreen(modifier: Modifier = Modifier) {
                     color = MaterialTheme.colorScheme.error
                 )
             } else {
-                Card(modifier = Modifier.fillMaxWidth()) {
+                CalculatorResultCard {
                     Column(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -104,10 +103,10 @@ internal fun Zif8MixScreen(modifier: Modifier = Modifier) {
                         }
 
                         Text("Volumes to add", style = MaterialTheme.typography.titleMedium)
-                        Text("Zinc acetate stock: ${formatVolume(zincShare)}")
-                        Text("2-Methylimidazole stock: ${formatVolume(ligandShare)}")
-                        Text("Payload stock: ${formatVolume(payloadShare)}")
-                        Text("Buffer: ${formatVolume(bufferShare)}")
+                        CalculatorResultValue("Zinc acetate stock", formatVolume(zincShare))
+                        CalculatorResultValue("2-Methylimidazole stock", formatVolume(ligandShare))
+                        CalculatorResultValue("Payload stock", formatVolume(payloadShare))
+                        CalculatorResultValue("Buffer", formatVolume(bufferShare))
                     }
                 }
             }

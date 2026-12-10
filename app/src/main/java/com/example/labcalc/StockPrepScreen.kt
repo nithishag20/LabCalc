@@ -11,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -19,6 +18,7 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -81,6 +82,8 @@ internal fun StockPrepScreen(modifier: Modifier = Modifier) {
                 },
                 label = { Text("Compound name (optional)") },
                 singleLine = true,
+                shape = MaterialTheme.shapes.medium,
+                colors = calculatorFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
             StockPrepNumberField(
@@ -170,6 +173,14 @@ internal fun StockPrepScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun calculatorFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    errorContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    unfocusedBorderColor = Color.Transparent
+)
+
+@Composable
 internal fun StockPrepNumberField(
     label: String,
     value: String,
@@ -182,6 +193,8 @@ internal fun StockPrepNumberField(
         onValueChange = onValueChange,
         label = { Text(label) },
         singleLine = true,
+        shape = MaterialTheme.shapes.medium,
+        colors = calculatorFieldColors(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         isError = error != null,
         supportingText = if (error == null) null else {
@@ -213,6 +226,8 @@ internal fun <T> StockPrepSelector(
             label = { Text(label) },
             readOnly = true,
             singleLine = true,
+            shape = MaterialTheme.shapes.medium,
+            colors = calculatorFieldColors(),
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             modifier = Modifier
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
@@ -255,7 +270,7 @@ private fun StockPrepResult(
         volumeMilliliters
     }
 
-    Card(modifier = Modifier.fillMaxWidth()) {
+    CalculatorResultCard {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
