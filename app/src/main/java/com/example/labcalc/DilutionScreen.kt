@@ -38,13 +38,15 @@ internal fun DilutionScreen(modifier: Modifier = Modifier) {
     val stockInput = parsePositiveDecimal(stockConcentration)
     val targetInput = parsePositiveDecimal(targetConcentration)
     val volumeInput = parsePositiveDecimal(finalVolume)
-    val stockMolar = stockInput.value?.let(stockUnit::toMolesPerLiter)
-    val targetMolar = targetInput.value?.let(targetUnit::toMolesPerLiter)
+    val stockBase = stockInput.value?.let(stockUnit::toBaseConcentration)
+    val targetBase = targetInput.value?.let(targetUnit::toBaseConcentration)
     val volume = volumeInput.value
-    val targetError = if (stockMolar != null && targetMolar != null && targetMolar > stockMolar) {
-        "Target concentration must not exceed stock concentration."
-    } else {
-        targetInput.error
+    val targetError = when {
+        stockUnit.isMassBased != targetUnit.isMassBased ->
+            "Select two molar units or two mass-per-volume units."
+        stockBase != null && targetBase != null && targetBase > stockBase ->
+            "Target concentration must not exceed stock concentration."
+        else -> targetInput.error
     }
 
     Column(
@@ -55,7 +57,7 @@ internal fun DilutionScreen(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text("Dilution", style = MaterialTheme.typography.headlineMedium)
-        DilutionInput(
+        StockSolutionInput(
             label = "Stock concentration",
             value = stockConcentration,
             onValueChange = {
@@ -71,7 +73,7 @@ internal fun DilutionScreen(modifier: Modifier = Modifier) {
                 submitted = false
             }
         )
-        DilutionInput(
+        StockSolutionInput(
             label = "Target concentration",
             value = targetConcentration,
             onValueChange = {
@@ -87,7 +89,7 @@ internal fun DilutionScreen(modifier: Modifier = Modifier) {
                 submitted = false
             }
         )
-        DilutionInput(
+        StockSolutionInput(
             label = "Final volume",
             value = finalVolume,
             onValueChange = {
@@ -113,15 +115,15 @@ internal fun DilutionScreen(modifier: Modifier = Modifier) {
             Text("Calculate")
         }
 
-        if (submitted && stockMolar != null && targetMolar != null && volume != null &&
+        if (submitted && stockBase != null && targetBase != null && volume != null &&
             targetError == null
         ) {
             // The concentration ratio is unitless, so both volumes stay in the selected unit.
-            val stockVolumeNumerator = targetMolar.multiply(volume)
-            val stockVolume = stockVolumeNumerator.divide(stockMolar, MathContext.DECIMAL128)
+            val stockVolumeNumerator = targetBase.multiply(volume)
+            val stockVolume = stockVolumeNumerator.divide(stockBase, MathContext.DECIMAL128)
             // Subtract before dividing to retain precision for a small diluent volume.
-            val diluentVolume = volume.multiply(stockMolar).subtract(stockVolumeNumerator)
-                .divide(stockMolar, MathContext.DECIMAL128)
+            val diluentVolume = volume.multiply(stockBase).subtract(stockVolumeNumerator)
+                .divide(stockBase, MathContext.DECIMAL128)
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -136,7 +138,7 @@ internal fun DilutionScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun <T> DilutionInput(
+internal fun <T> StockSolutionInput(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
@@ -160,12 +162,12 @@ private fun <T> DilutionInput(
             options = units,
             optionLabel = unitLabel,
             onSelected = onUnitChange,
-            modifier = Modifier.width(96.dp)
+            modifier = Modifier.width(if (units.any { it is ConcentrationUnit && it.isMassBased }) 136.dp else 96.dp)
         )
     }
 }
 
-private fun formatDilutionVolume(volume: BigDecimal, inputUnit: VolumeUnit): String {
+internal fun formatDilutionVolume(volume: BigDecimal, inputUnit: VolumeUnit): String {
     val milliliters = inputUnit.toLiters(volume).movePointRight(3)
     val useMicroliters = milliliters < BigDecimal.ONE
     val amount = if (useMicroliters) milliliters.movePointRight(3) else milliliters
