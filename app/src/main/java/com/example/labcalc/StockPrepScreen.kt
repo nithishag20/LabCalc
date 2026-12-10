@@ -49,15 +49,6 @@ internal fun StockPrepScreen(modifier: Modifier = Modifier) {
     val volumeInput = parsePositiveDecimal(volume)
     val customMassInput = parsePositiveDecimal(customMolarMass)
     val molarMass = reagent.molarMass ?: customMassInput.value
-    val massGrams = if (submitted && concentrationInput.value != null &&
-        volumeInput.value != null && molarMass != null
-    ) {
-        calculateStockMassGrams(
-            concentrationInput.value, concentrationUnit, volumeInput.value, volumeUnit, molarMass
-        )
-    } else {
-        null
-    }
 
     Column(
         modifier = modifier
@@ -160,19 +151,24 @@ internal fun StockPrepScreen(modifier: Modifier = Modifier) {
             Text("Calculate")
         }
 
-        if (massGrams != null && molarMass != null) {
+        if (submitted && concentrationInput.value != null &&
+            volumeInput.value != null && molarMass != null
+        ) {
+            val massGrams = calculateStockMassGrams(
+                concentrationInput.value, concentrationUnit, volumeInput.value, volumeUnit, molarMass
+            )
             val name = if (reagent == Reagent.CUSTOM) {
                 compoundName.trim().ifEmpty { reagent.label }
             } else {
                 reagent.label
             }
-            StockPrepResult(name, massGrams, molarMass)
+            StockPrepResult(name, massGrams, molarMass, volumeUnit.toLiters(volumeInput.value))
         }
     }
 }
 
 @Composable
-private fun StockPrepNumberField(
+internal fun StockPrepNumberField(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
@@ -195,7 +191,7 @@ private fun StockPrepNumberField(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun <T> StockPrepSelector(
+internal fun <T> StockPrepSelector(
     label: String,
     selected: T,
     options: List<T>,
@@ -235,18 +231,27 @@ private fun <T> StockPrepSelector(
 }
 
 @Composable
-private fun StockPrepResult(name: String, massGrams: BigDecimal, molarMass: BigDecimal) {
+private fun StockPrepResult(
+    name: String,
+    massGrams: BigDecimal,
+    molarMass: BigDecimal,
+    volumeLiters: BigDecimal
+) {
     val useGrams = massGrams >= BigDecimal.ONE
     val mass = if (useGrams) massGrams else massGrams.movePointRight(3)
-    val roundedMass = mass.round(MathContext(6)).stripTrailingZeros()
-    val displayMass = if (roundedMass >= BigDecimal("0.0001") &&
-        roundedMass < BigDecimal("1000000")
-    ) {
-        roundedMass.toPlainString()
+    val massUnit = if (useGrams) "g" else "mg"
+
+    val volumeMilliliters = volumeLiters.movePointRight(3)
+    val volumeUnit = if (volumeMilliliters < BigDecimal.ONE) {
+        VolumeUnit.MICROLITER
     } else {
-        roundedMass.toString()
+        VolumeUnit.MILLILITER
     }
-    val unit = if (useGrams) "g" else "mg"
+    val volume = if (volumeUnit == VolumeUnit.MICROLITER) {
+        volumeMilliliters.movePointRight(3)
+    } else {
+        volumeMilliliters
+    }
 
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -254,16 +259,26 @@ private fun StockPrepResult(name: String, massGrams: BigDecimal, molarMass: BigD
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text("Mass to weigh", style = MaterialTheme.typography.titleMedium)
-            Text("$displayMass $unit", style = MaterialTheme.typography.headlineSmall)
+            Text("${formatResultAmount(mass)} $massUnit", style = MaterialTheme.typography.headlineSmall)
             Text(name)
+            Text("Volume: ${formatResultAmount(volume)} ${volumeUnit.label}")
             Text("Molar mass used: ${molarMass.toString()} g/mol")
         }
     }
 }
 
-private data class PositiveDecimalInput(val value: BigDecimal? = null, val error: String? = null)
+private fun formatResultAmount(amount: BigDecimal): String {
+    val rounded = amount.round(MathContext(6)).stripTrailingZeros()
+    return if (rounded >= BigDecimal("0.0001") && rounded < BigDecimal("1000000")) {
+        rounded.toPlainString()
+    } else {
+        rounded.toString()
+    }
+}
 
-private fun parsePositiveDecimal(input: String): PositiveDecimalInput {
+internal data class PositiveDecimalInput(val value: BigDecimal? = null, val error: String? = null)
+
+internal fun parsePositiveDecimal(input: String): PositiveDecimalInput {
     val text = input.trim()
     if (text.isEmpty()) return PositiveDecimalInput(error = "Enter a value.")
 
