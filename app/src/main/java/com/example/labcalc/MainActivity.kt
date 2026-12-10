@@ -43,7 +43,8 @@ class MainActivity : ComponentActivity() {
 
 private enum class CalculatorTab(val label: String) {
     STOCK_PREP("Stock Prep"),
-    DILUTION("Dilution")
+    DILUTION("Dilution"),
+    ZIF_8_MIX("ZIF-8 Mix")
 }
 
 @Composable
@@ -67,6 +68,7 @@ private fun CalculatorTabs(modifier: Modifier = Modifier) {
             when (selectedTab) {
                 CalculatorTab.STOCK_PREP -> StockPrepScreen(modifier = screenModifier)
                 CalculatorTab.DILUTION -> DilutionScreen(modifier = screenModifier)
+                CalculatorTab.ZIF_8_MIX -> Zif8MixScreen(modifier = screenModifier)
             }
         }
     }

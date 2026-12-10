@@ -107,7 +107,7 @@ internal fun StockPrepScreen(modifier: Modifier = Modifier) {
             StockPrepSelector(
                 label = "Unit",
                 selected = concentrationUnit,
-                options = ConcentrationUnit.entries,
+                options = ConcentrationUnit.molarUnits,
                 optionLabel = { it.label },
                 onSelected = {
                     concentrationUnit = it
